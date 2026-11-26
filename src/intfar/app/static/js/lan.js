@@ -7,7 +7,7 @@ function getBaseURL() {
 }
 
 function refreshPage() {
-    window.location.href = getBaseURL() + "/intfar/lan"
+    window.location.href = getBaseURL() + "/intfar/lan/november_26"
 }
 
 function getLiveData(lanDate) {

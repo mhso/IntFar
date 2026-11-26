@@ -16,6 +16,10 @@ class CS2GameMonitor(GameMonitor[CS2GameDatabase, SteamAPIClient, CS2GameStats, 
     POSTGAME_STATUS_DEMO_MALFORMED = 6
 
     @property
+    def polling_enabled(self):
+        return False
+
+    @property
     def min_game_minutes(self):
         return 10
 

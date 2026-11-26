@@ -24,6 +24,7 @@
                 <p>Games played: <strong>{{ lan_data[date_key]['games'] }}</strong></p>
                 <p>Wins: <strong>{{ lan_data[date_key]['wins'] }}</strong></p>
                 <p>Winrate: <strong>{{ lan_data[date_key]['winrate'] }}%</strong></p>
+                <p>Bingo Progress: <strong>{{ lan_data[date_key]['bingo_progress'] }}/25</strong></p>
                 <image src="{{ url_for('static', filename=lan_data[date_key]['image']) }}" alt="LAN image">
             </div>
             {% endfor %}

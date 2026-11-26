@@ -424,9 +424,13 @@ def lan_overview():
             guild_id=lan_info.guild_id
         )
 
+        bingo_challenges = database.get_active_bingo_challenges(date_key)
+        completed_bingo = sum(tup[5] for tup in bingo_challenges)
+
         data = {
             "date": datetime.fromtimestamp(lan_info.start_time).strftime("%Y/%m/%d"),
             "location": lan_info.location,
+            "bingo_progress": completed_bingo,
         }
 
         if games_stats != []:
@@ -465,10 +469,11 @@ def announce_jeopardy_winner():
     guild_id = lan_api.get_latest_lan_info().guild_id
 
     player_data = flask.request.json["player_data"]
+    pack_name = flask.request.json["pack_name"]
     print("Player data:", player_data)
 
     if config.env is Environment.PRODUCTION and lan_api.is_lan_ongoing(time(), guild_id):
-        app_util.discord_request("func", "announce_jeopardy_winner", (player_data, guild_id))
+        app_util.discord_request("func", "announce_jeopardy_winner", (player_data, pack_name, guild_id))
 
     return app_util.make_text_response("Successfully announced jeopardy winner for this LAN!", 200)
 
@@ -581,7 +586,7 @@ def live_data(date):
         all_data["bingo_status"] = bingo_status
 
     if data_filter is not None:
-        data = {k: all_data[k] for k in keys_to_get} if data_filter is not None else data
+        data = {k: all_data[k] for k in keys_to_get} if data_filter is not None else all_data
 
     return app_util.make_json_response(
         {k: all_data[k] for k in keys_to_get} if data_filter is not None else data,

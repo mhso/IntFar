@@ -6,6 +6,7 @@ from time import time
 from math import ceil
 from datetime import datetime
 from typing import Any, Dict, List, Tuple
+from random import choice
 
 import discord
 from discord.errors import NotFound, DiscordException, HTTPException, Forbidden
@@ -1617,9 +1618,7 @@ class DiscordClient(discord.Client):
         await asyncio.sleep(3600) # Sleep for an hour before resetting.
         asyncio.create_task(self.polling_loop())
 
-    async def announce_jeopardy_winner(self, player_data: List[Dict[str, Any]], guild_id: str):
-        iteration = api_util.JEOPARDY_ITERATION
-        edition = api_util.JEOPADY_EDITION
+    async def announce_jeopardy_winner(self, player_data: List[Dict[str, Any]], pack_name: str, guild_id: str):
         guild_id = int(guild_id) if self.config.env is Environment.PRODUCTION else api_util.MY_GUILD_ID
 
         for player_dict in player_data:
@@ -1635,7 +1634,7 @@ class DiscordClient(discord.Client):
         if ties == 0:
             mention = self.get_mention_str(player_data[0]["disc_id"], guild_id)
             winner_desc = (
-                f"{mention} is the winner of the *LoL Jeopardy {edition}* with **{player_data[0]['score']} points**!!! "
+                f"{mention} is the winner of *{pack_name}* with **{player_data[0]['score']} points**!!! "
                 "All hail the king :crown:\n"
                 "They get a special badge of honor on Discord and wins a **1350 RP** skin!"
             )
@@ -1644,7 +1643,7 @@ class DiscordClient(discord.Client):
             mention_1 = self.get_mention_str(player_data[0]["disc_id"], guild_id)
             mention_2 = self.get_mention_str(player_data[1]["disc_id"], guild_id)
             winner_desc = (
-                f"{mention_1} and {mention_2} both won the *LoL Jeopardy {edition}* with "
+                f"{mention_1} and {mention_2} both won *{pack_name}* with "
                 f"**{player_data[0]['score']} points**!!!\n"
                 "They both get a special badge of honor on Discord and each win a **975 RP** skin!"
             )
@@ -1655,13 +1654,13 @@ class DiscordClient(discord.Client):
             ) + self.get_mention_str(player_data[ties]["disc_id"], guild_id)
             winner_desc = (
                 f"{players_tied} all got the same score (with **{player_data[0]['score']} points**) "
-                f"in the *LoL Jeopardy {edition}*!!!\n"
+                f"in *{pack_name}*!!!\n"
                 "They all get a special badge of honor on Discord and all win a **975 RP** skin!"
             )
 
         # Hand out a special badge to the winner(s)
         guild = self.get_guild(guild_id)
-        role_name = f"Jeopardy v{iteration} Master"
+        role_name = f"{pack_name} Master"
         role = self.get_role(role_name, guild)
 
         if role is None:
@@ -1673,7 +1672,7 @@ class DiscordClient(discord.Client):
                 (210, 210, 0),
                 (76, 0, 153),
             ]
-            color = discord.Color.from_rgb(*colors[iteration-1])
+            color = discord.Color.from_rgb(*choice(colors))
             role = await guild.create_role(name=role_name, color=color)
 
         for data in player_data[:ties+1]:

@@ -279,14 +279,34 @@ class RiotAPIClient(GameAPIClient):
         full_url = api_route + req_string
 
         token_header = {"X-Riot-Token": self.config.riot_key}
-        try:
-            response = await self.httpx_client.get(full_url, headers=token_header)
-        except httpx.ConnectTimeout:
+
+        attempt = 0
+        max_attempts = 5
+        while attempt < max_attempts:
+            try:
+                response = await self.httpx_client.get(full_url, headers=token_header)
+            except httpx.ConnectTimeout:
+                logger.bind(
+                    event="riot_api_error",
+                    url=full_url,
+                ).error("Connection timeout during Riot API request")
+                return None
+
+            logger.info(f"Request to {full_url}: {response.status_code}")
+
+            if response.status_code != 429:
+                break
+
+            wait_time = int(response.headers.get("Retry-After", 5))
+
             logger.bind(
                 event="riot_api_error",
                 url=full_url,
-            ).error("Connection timeout during Riot API request")
-            return None
+                response=response.text,
+                status_code=response.status_code 
+            ).warning(f"We are rate limitted, waiting {wait_time} secs...")
+
+            await asyncio.sleep(wait_time)
 
         if response.status_code != 200 and response.status_code not in ignore_errors:
             logger.bind(
@@ -425,7 +445,7 @@ class RiotAPIClient(GameAPIClient):
         duration = data["gameDuration"]
         data["gameDuration"] = duration if "gameEndTimestamp" in data else duration / 1000 
 
-        await asyncio.sleep(2)
+        await asyncio.sleep(5)
 
         # Get timeline data
         timeline_data = await self.get_game_timeline(game_id)

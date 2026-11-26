@@ -344,7 +344,7 @@ class TestFuncs:
             json.dump(data, fp)
 
     def relative_static(self):
-        path = "/mnt/d/mhooge/intfar/src/intfar/app/static/avatars/123.png"
+        path = "/mnt/h/mhooge/intfar/src/intfar/app/static/avatars/123.png"
         print(get_relative_static_folder(path, self.config))
 
     async def get_lol_matches(self, puuid="Vg03sswLbwPm1yaJp8ACbObNUCkfJazuq_afJnHrfxZYYy-GvKIipeazQxIjrbqnoNkJFISDuuw9sg"):
@@ -352,7 +352,7 @@ class TestFuncs:
         latest_id = None
         if latest_game is not None:
             latest_id = latest_game[0]
-            latest_game = latest_game[1] * 1000
+            latest_game = latest_game[1]
 
         print(latest_id)
         print(latest_game)

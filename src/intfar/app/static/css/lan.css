@@ -75,6 +75,14 @@ h2 {
 
 #lan-overview-wrapper > h1 {
     margin-bottom: 30px;
+    font-family: tektur;
+}
+
+#lan-overview-wrapper > div {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    grid-gap: 20px;
+    padding: 0 20px;
 }
 
 .lan-overview-entry {
@@ -89,7 +97,7 @@ h2 {
 }
 
 .lan-overview-entry:hover {
-    filter: contrast(0.7);
+    filter: brightness(1.5);
 }
 
 .lan-overview-entry > h2 {

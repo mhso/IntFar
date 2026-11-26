@@ -80,7 +80,7 @@ def insert_in_lan_entries(args, date_key, config: Config):
             fp.write(line)
 
 def set_now_playing_date(date_key):
-    file_path = "/mnt/d/Misc_Scripts/now_playing/live_lol.py"
+    file_path = "/mnt/h/Misc_Scripts/now_playing/live_lol.py"
     lines = []
     with open(file_path, "r", encoding="utf-8") as fp:
         for line in fp:
